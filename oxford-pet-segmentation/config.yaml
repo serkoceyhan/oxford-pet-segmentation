@@ -1,0 +1,67 @@
+# Oxford-IIIT Pet Segmentation - Eğitim Konfigürasyonu
+# Serkan Ceyhan, 2026
+
+# ====== Veri ======
+data:
+  data_dir: "./data"
+  image_size: 256
+  num_classes: 1                # İkili segmentasyon (sigmoid)
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+  num_workers: 4
+  pin_memory: true
+
+# ====== Eğitim ======
+training:
+  batch_size: 16
+  num_epochs: 50
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-5
+  scheduler: "cosine"           # cosine | step | plateau
+  warmup_epochs: 2
+  mixed_precision: true         # fp16/AMP
+  gradient_clip: 1.0
+
+# ====== Eniyileyici ======
+optimizer:
+  name: "adam"
+  beta1: 0.9
+  beta2: 0.999
+  eps: 1.0e-8
+
+# ====== Kayıp Fonksiyonu ======
+loss:
+  bce_weight: 0.5
+  dice_weight: 0.5
+  smooth: 1.0e-6                # Sayısal kararlılık için
+
+# ====== Augmentation ======
+augmentation:
+  horizontal_flip: 0.50
+  rotation_limit: 15
+  brightness_limit: 0.20
+  contrast_limit: 0.20
+  gauss_blur: 0.20
+  elastic_transform: 0.20
+  random_crop: 0.30
+
+# ====== Sistem ======
+system:
+  seed: 42
+  device: "cuda"                # cuda | cpu | mps
+  log_interval: 10              # Her N batch'de bir log
+  save_best_only: true
+
+# ====== Modeller ======
+models:
+  unet:
+    in_channels: 3
+    out_channels: 1
+    base_filters: 64
+    bilinear_upsampling: false  # Transposed convolution kullan
+
+  deeplabv3:
+    backbone: "resnet50"
+    pretrained: true
+    aux_loss: false
